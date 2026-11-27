@@ -88,8 +88,27 @@ var Player = (function () {
       video.onerror = function () { emit('error', 'This browser cannot play this stream (TS/HLS streams play on the TV).'); };
       video.onloadedmetadata = function () { if (startMs > 0) video.currentTime = startMs / 1000; emit('ready'); };
       emit('buffering', true);
-      video.src = url;
-      video.play().catch(function () {});
+      // Cobalt's native <video> can't demux HLS/TS, so feed those through hls.js
+      // (MSE). In application mode the decoder is wired up, so this plays.
+      var isHls = /\.m3u8(\?|#|$)/i.test(url) || /\.ts(\?|#|$)/i.test(url);
+      if (H5._hls) { try { H5._hls.destroy(); } catch (e) {} H5._hls = null; }
+      if (isHls && window.Hls && window.Hls.isSupported()) {
+        var hls = new window.Hls({ enableWorker: false, lowLatencyMode: false, backBufferLength: 30 });
+        H5._hls = hls;
+        hls.on(window.Hls.Events.ERROR, function (e, d) {
+          if (d && d.fatal) {
+            if (d.type === window.Hls.ErrorTypes.NETWORK_ERROR) { try { hls.startLoad(); } catch (x) {} }
+            else if (d.type === window.Hls.ErrorTypes.MEDIA_ERROR) { try { hls.recoverMediaError(); } catch (x) {} }
+            else { emit('error', T('Stream error: {0}', (d.details || 'failed'))); }
+          }
+        });
+        hls.on(window.Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
+        hls.loadSource(url);
+        hls.attachMedia(video);
+      } else {
+        video.src = url;
+        video.play().catch(function () {});
+      }
     },
     paused: function () { return video && video.paused; },
     play: function () { if (video) video.play().catch(function () {}); },
@@ -97,7 +116,7 @@ var Player = (function () {
     seek: function (ms) { if (video) video.currentTime = Math.max(0, ms / 1000); },
     time: function () { return video ? video.currentTime * 1000 : 0; },
     duration: function () { return video && isFinite(video.duration) ? video.duration * 1000 : 0; },
-    stop: function () { if (video) { video.pause(); video.removeAttribute('src'); video.load(); video.style.display = 'none'; } },
+    stop: function () { if (H5._hls) { try { H5._hls.destroy(); } catch (e) {} H5._hls = null; } if (video) { video.pause(); video.removeAttribute('src'); video.load(); video.style.display = 'none'; } },
     tracks: function () { return { audio: [], text: [] }; },
     selectTrack: function () {},
     setAspect: function (mode) { if (video) video.className = mode === 'fill' ? 'fill' : (mode === 'auto' ? 'cover' : ''); }

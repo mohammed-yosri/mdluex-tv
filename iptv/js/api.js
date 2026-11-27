@@ -218,7 +218,72 @@ var Api = (function () {
   Demo.prototype.movieUrl = function (id) { return 'demo://movie/' + id; };
   Demo.prototype.episodeUrl = function (id) { return 'demo://episode/' + id; };
 
-  function create(pl) { return pl && pl.demo ? new Demo() : new Xtream(pl); }
+  /* ---- M3U source: plain M3U/M3U8 playlists (e.g. free test channels) ---- */
+  function M3U(pl) {
+    this.pl = pl;
+    this.src = pl.m3uUrl || pl.server || 'test.m3u';
+    this._cats = []; this._byCat = {}; this._url = {}; this._loaded = null;
+  }
+  M3U.prototype.isDemo = false;
+  M3U.prototype._load = function () {
+    var self = this;
+    if (self._loaded) return self._loaded;
+    self._loaded = fetch(self.src).then(function (r) { return r.text(); })
+      .then(function (txt) { self._parse(txt); return true; })
+      .catch(function () { throw new ApiError(T('Could not load the playlist'), 'network'); });
+    return self._loaded;
+  };
+  M3U.prototype._parse = function (txt) {
+    var lines = (txt || '').split(/\r?\n/), cats = {}, order = [], num = 0, cur = null;
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (ln.indexOf('#EXTINF') === 0) {
+        var nm = ln.replace(/^#EXTINF:[^,]*,/, '').trim();
+        var g = (ln.match(/group-title="([^"]*)"/) || [])[1] || 'Channels';
+        var logo = (ln.match(/tvg-logo="([^"]*)"/) || [])[1] || '';
+        cur = { name: nm, group: g, logo: logo };
+      } else if (ln && ln.charAt(0) !== '#' && cur) {
+        num++;
+        var grp = cur.group;
+        if (!cats[grp]) { cats[grp] = []; order.push(grp); }
+        cats[grp].push({ stream_id: num, num: num, name: cur.name, category_id: grp, stream_icon: cur.logo, epg_channel_id: '' });
+        this._url[num] = ln; cur = null;
+      }
+    }
+    this._byCat = cats;
+    this._cats = order.map(function (g) { return { category_id: g, category_name: g }; });
+  };
+  M3U.prototype.account = function () {
+    var self = this;
+    return this._load().then(function () {
+      var n = 0; for (var k in self._url) n++;
+      return { user_info: { username: self.pl.name || 'Free TV', auth: 1, status: 'Active', exp_date: '', is_trial: '0', active_cons: '0', max_connections: '1' }, server_info: {} };
+    });
+  };
+  M3U.prototype.liveCategories = function () { var self = this; return this._load().then(function () { return self._cats; }); };
+  M3U.prototype.vodCategories = function () { return Promise.resolve([]); };
+  M3U.prototype.seriesCategories = function () { return Promise.resolve([]); };
+  M3U.prototype.liveStreams = function (cat) {
+    var self = this;
+    return this._load().then(function () {
+      if (cat == null) { var all = []; for (var g in self._byCat) all = all.concat(self._byCat[g]); return all; }
+      return self._byCat[cat] || [];
+    });
+  };
+  M3U.prototype.vodStreams = function () { return Promise.resolve([]); };
+  M3U.prototype.series = function () { return Promise.resolve([]); };
+  M3U.prototype.vodInfo = function () { return Promise.resolve({ info: {}, movie_data: {} }); };
+  M3U.prototype.seriesInfo = function () { return Promise.resolve({ info: {}, seasons: [], episodes: {} }); };
+  M3U.prototype.shortEpg = function () { return Promise.resolve([]); };
+  M3U.prototype.liveUrl = function (s) { return this._url[s && s.stream_id] || ''; };
+  M3U.prototype.movieUrl = function () { return ''; };
+  M3U.prototype.episodeUrl = function () { return ''; };
+
+  function create(pl) {
+    if (pl && pl.demo) return new Demo();
+    if (pl && pl.kind === 'm3u') return new M3U(pl);
+    return new Xtream(pl);
+  }
 
   return { create: create, ApiError: ApiError, normalizeServer: normalizeServer };
 })();

@@ -338,12 +338,19 @@ var App = (function () {
     var list = Store.playlists(), cur = Store.active();
     if (!list.length) { if (App.playlistForm) App.playlistForm(); return; }
     var items = list.map(function (p) { return { label: p.name + (p.demo ? T(' (demo)') : ''), value: p.demo ? '' : Api.normalizeServer(p.server).replace(/^https?:\/\//, ''), pl: p, checked: cur && cur.id === p.id }; });
+    items.push({ label: T('⭐ Egyptian TV (free)'), a: 'free', url: 'eg.m3u', pname: 'Egyptian TV (free)' });
+    items.push({ label: T('⭐ Free test channels'), a: 'free', url: 'test.m3u', pname: 'Free TV (test)' });
     items.push({ label: T('+ Add playlist'), a: 'add' });
     items.push({ label: T('Manage playlists'), a: 'manage' });
     menu(T('Switch playlist'), items).then(function (it) {
       if (!it) return;
       if (it.a === 'add') { if (App.playlistForm) App.playlistForm(); return; }
       if (it.a === 'manage') { go('settings', {}, { reset: true }); return; }
+      if (it.a === 'free') {
+        var exist = Store.playlists().filter(function (p) { return p.m3uUrl === it.url; })[0];
+        var pl = exist || Store.savePlaylist({ name: it.pname, kind: 'm3u', m3uUrl: it.url, server: it.url, username: '', password: '' });
+        usePlaylist(pl); toast(T('Switched to {0}', pl.name)); go('home', {}, { reset: true }); return;
+      }
       if (cur && it.pl.id === cur.id) return;
       usePlaylist(it.pl);
       toast(T('Switched to {0}', it.pl.name));
