@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>My TV App</title>
+<style>
+  /* Cobalt 19 (~Chrome 47) safe CSS: no var(), no grid, no inset/aspect-ratio,
+     hardcoded colors, prefixed flexbox, explicit px. */
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1920px;
+    height: 1080px;
+    background-color: #0a1020;
+    color: #eaf2ff;
+    font-family: sans-serif;
+    overflow: hidden;
+  }
+  .wrap { padding: 60px 80px; }
+  h1 { font-size: 72px; margin: 0 0 8px 0; color: #ffffff; }
+  .sub { color: #5b9dff; font-size: 34px; margin-bottom: 44px; }
+
+  /* Cobalt 19 has no flexbox (display:flex -> block), so lay the cards out
+     with inline-block, which it renders reliably. */
+  .row { white-space: nowrap; font-size: 0; }
+  .card {
+    display: inline-block;
+    vertical-align: top;
+    white-space: normal;
+    width: 360px;
+    height: 300px;
+    margin-right: 28px;
+    background-color: #16203a;
+    border: 3px solid #2a3a5c;
+    border-radius: 24px;
+    padding: 40px 30px;
+    -webkit-transition: all 0.15s;
+    transition: all 0.15s;
+  }
+  .card.sel {
+    border-color: #5b9dff;
+    background-color: #1d2c4e;
+  }
+  .ico { font-size: 92px; }
+  .card h2 { margin: 18px 0 6px 0; font-size: 40px; color: #ffffff; }
+  .card p { margin: 0; color: #9db2d8; font-size: 26px; }
+
+  .foot { margin-top: 48px; }
+  .clock { font-size: 44px; color: #39d98a; }
+  .hint { margin-top: 16px; color: #7a8db0; font-size: 24px; }
+  #out { margin-top: 20px; color: #5b9dff; font-size: 30px; height: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Your app is running on the TV</h1>
+  <div class="sub">Loaded over the LAN into the TV's Cobalt browser &mdash; no store, no rooting.</div>
+  <div class="row" id="cards">
+    <div class="card sel" data-url="iptv/index.html"><div class="ico">&#128250;</div><h2>IPTV</h2><p>Mdluex IPTV player</p></div>
+    <div class="card" data-url="hls.html"><div class="ico">&#127916;</div><h2>Player test</h2><p>HLS / MSE playback check</p></div>
+    <div class="card"><div class="ico">&#128202;</div><h2>Dashboard</h2><p>Live data on the big screen</p></div>
+    <div class="card"><div class="ico">&#9881;</div><h2>Tools</h2><p>Anything you build in HTML</p></div>
+  </div>
+  <div id="out"></div>
+  <div class="foot">
+    <span class="clock" id="clock">--:--:--</span>
+    <div class="hint">Remote: &#8592; &#8594; move &middot; OK select &middot; UA: <span id="ua"></span></div>
+  </div>
+</div>
+<script>
+  var cards = [];
+  var all = document.getElementsByClassName('card');
+  for (var j = 0; j < all.length; j++) { cards.push(all[j]); }
+  var i = 0;
+  function sel(n) {
+    cards[i].className = 'card';
+    i = (n + cards.length) % cards.length;
+    cards[i].className = 'card sel';
+  }
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (k === 39) { sel(i + 1); }
+    else if (k === 37) { sel(i - 1); }
+    else if (k === 13) {
+      var url = cards[i].getAttribute('data-url');
+      var name = cards[i].getElementsByTagName('h2')[0].textContent;
+      if (url) {
+        document.getElementById('out').textContent = 'Opening ' + name + '…';
+        // navigate the TV's Cobalt webview to the chosen app (same origin)
+        window.location.href = url;
+      } else {
+        document.getElementById('out').textContent = name + ' — coming soon';
+      }
+    }
+  });
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var d = new Date();
+    document.getElementById('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  setInterval(tick, 1000); tick();
+  try {
+    var m = navigator.userAgent.match(/Cobalt\/[0-9.]+/);
+    document.getElementById('ua').textContent = m ? m[0] : 'unknown';
+  } catch (e) {}
+</script>
+</body>
+</html>

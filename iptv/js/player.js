@@ -1,0 +1,254 @@
+/* Video engine: Samsung AVPlay on the TV, HTML5 video in a browser, and a simulated player for demo mode. */
+var Player = (function () {
+  var cb = {};
+  function emit(name, v) { if (cb[name]) cb[name](v); }
+  function hasAV() { return typeof webapis !== 'undefined' && webapis.avplay; }
+
+  /* ---------- Samsung AVPlay ---------- */
+  var AV = {
+    open: function (url, startMs) {
+      var av = webapis.avplay;
+      try { av.stop(); } catch (e) {} try { av.close(); } catch (e) {}
+      var hole = document.getElementById('av-player'), layer = document.getElementById('player-layer');
+      // back to full screen from the Live TV preview (which shows this player in the card's place)
+      if (layer.classList.contains('pv-window')) { layer.classList.remove('pv-window'); layer.classList.remove('pv-on'); layer.style.cssText = ''; }
+      hole.style.display = 'block';
+      try {
+        av.open(url);
+        av.setDisplayRect(0, 0, 1920, 1080);
+        av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX');
+        av.setListener({
+          onbufferingstart: function () { emit('buffering', true); },
+          onbufferingprogress: function () {},
+          onbufferingcomplete: function () { emit('buffering', false); },
+          oncurrentplaytime: function (t) { emit('time', t); },
+          onstreamcompleted: function () { emit('end'); },
+          onerror: function (e) { emit('error', T('Playback error: {0}', e)); },
+          onevent: function () {},
+          onsubtitlechange: function (dur, text) { emit('subtitle', text); },
+          ondrmevent: function () {}
+        });
+        try { av.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 4); } catch (e) {}
+        try { av.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 6); } catch (e) {}
+        emit('buffering', true);
+        av.prepareAsync(function () {
+          emit('buffering', false);
+          var go = function () { try { av.play(); } catch (e) { emit('error', T('Could not start: {0}', e.message)); } emit('ready'); };
+          if (startMs > 0) { try { av.seekTo(startMs, go, go); } catch (e) { go(); } } else go();
+        }, function (e) { emit('buffering', false); emit('error', T('Could not open the stream ({0})', e)); });
+      } catch (e) { emit('error', T('Could not open the stream ({0})', e.message)); }
+    },
+    paused: function () { try { return webapis.avplay.getState() === 'PAUSED'; } catch (e) { return false; } },
+    play: function () { try { webapis.avplay.play(); } catch (e) {} },
+    pause: function () { try { webapis.avplay.pause(); } catch (e) {} },
+    seek: function (ms) { try { webapis.avplay.seekTo(Math.max(0, Math.floor(ms)), function () {}, function () {}); } catch (e) {} },
+    time: function () { try { return webapis.avplay.getCurrentTime(); } catch (e) { return 0; } },
+    duration: function () { try { return webapis.avplay.getDuration(); } catch (e) { return 0; } },
+    stop: function () {
+      try { webapis.avplay.stop(); } catch (e) {} try { webapis.avplay.close(); } catch (e) {}
+      document.getElementById('av-player').style.display = 'none';
+    },
+    tracks: function () {
+      var out = { audio: [], text: [] };
+      try {
+        webapis.avplay.getTotalTrackInfo().forEach(function (t) {
+          var info = {}; try { info = JSON.parse(t.extra_info); } catch (e) {}
+          var label = (info.language || info.track_lang || '').toUpperCase() || T('Track {0}', t.index + 1);
+          if (t.type === 'AUDIO') out.audio.push({ index: t.index, label: label + (info.channels ? ' (' + info.channels + 'ch)' : '') });
+          if (t.type === 'TEXT') out.text.push({ index: t.index, label: label });
+        });
+        var cur = webapis.avplay.getCurrentStreamInfo();
+        cur.forEach(function (t) { if (t.type === 'AUDIO') out.audioCurrent = t.index; if (t.type === 'TEXT') out.textCurrent = t.index; });
+      } catch (e) {}
+      return out;
+    },
+    selectTrack: function (type, index) {
+      try {
+        if (type === 'TEXT' && index < 0) { webapis.avplay.setSilentSubtitle(true); emit('subtitle', ''); return; }
+        if (type === 'TEXT') webapis.avplay.setSilentSubtitle(false);
+        webapis.avplay.setSelectTrack(type, index);
+      } catch (e) { emit('toast', 'Could not switch track'); }
+    },
+    setAspect: function (mode) {
+      var m = { fit: 'PLAYER_DISPLAY_MODE_LETTER_BOX', fill: 'PLAYER_DISPLAY_MODE_FULL_SCREEN', auto: 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO' }[mode];
+      try { webapis.avplay.setDisplayMethod(m); } catch (e) {}
+    }
+  };
+
+  /* ---------- HTML5 video (browser preview with real MP4 links) ---------- */
+  var video = null;
+  var H5 = {
+    open: function (url, startMs) {
+      video = document.getElementById('html5-player');
+      video.style.display = 'block';
+      video.onwaiting = function () { emit('buffering', true); };
+      video.onplaying = function () { emit('buffering', false); };
+      video.ontimeupdate = function () { emit('time', video.currentTime * 1000); };
+      video.onended = function () { emit('end'); };
+      video.onerror = function () { emit('error', 'This browser cannot play this stream (TS/HLS streams play on the TV).'); };
+      video.onloadedmetadata = function () { if (startMs > 0) video.currentTime = startMs / 1000; emit('ready'); };
+      emit('buffering', true);
+      video.src = url;
+      video.play().catch(function () {});
+    },
+    paused: function () { return video && video.paused; },
+    play: function () { if (video) video.play().catch(function () {}); },
+    pause: function () { if (video) video.pause(); },
+    seek: function (ms) { if (video) video.currentTime = Math.max(0, ms / 1000); },
+    time: function () { return video ? video.currentTime * 1000 : 0; },
+    duration: function () { return video && isFinite(video.duration) ? video.duration * 1000 : 0; },
+    stop: function () { if (video) { video.pause(); video.removeAttribute('src'); video.load(); video.style.display = 'none'; } },
+    tracks: function () { return { audio: [], text: [] }; },
+    selectTrack: function () {},
+    setAspect: function (mode) { if (video) video.className = mode === 'fill' ? 'fill' : (mode === 'auto' ? 'cover' : ''); }
+  };
+
+  /* Some providers' main server only redirects /movie/ and /series/ to the real video server, and often hangs for
+     ~20 s; every seek asks it again. So resolve the final address once (with quick retries) and play that; if it
+     expires later, resolve again and resume at the same spot (at most once a minute).
+     From Kerolosashraf7 (github.com/mdluex/mdluex-iptv/issues/1), tested on an LG TV. */
+  (function () {
+    var realOpen = H5.open, realStop = H5.stop, tok = 0;
+    function resolveFinal(url, done) {
+      var attempts = 0;
+      (function tryOnce() {
+        var x = new XMLHttpRequest(), finished = false;
+        function finish(f) { if (finished) return; finished = true; clearTimeout(to); try { x.abort(); } catch (e) {} done(f); }
+        function again() { if (finished) return; finished = true; clearTimeout(to); try { x.abort(); } catch (e) {} if (++attempts < 4) tryOnce(); else done(null); }
+        var to = setTimeout(again, 4000);
+        x.onreadystatechange = function () {
+          if (x.readyState >= 2) { var f = x.responseURL; finish(f && f !== url && x.status >= 200 && x.status < 400 ? f : null); }
+        };
+        x.onerror = again;
+        try { x.open('GET', url, true); x.send(); } catch (e) { again(); }
+      })();
+    }
+    H5.open = function (url, startMs, opts) {
+      var my = ++tok;
+      if (!/\/(movie|series)\//.test(url)) return realOpen(url, startMs, opts);
+      emit('buffering', true);
+      var lastRetry = 0;
+      function start(src, at) {
+        realOpen(src, at, opts);
+        var v = document.getElementById('html5-player'), origErr = v.onerror;
+        v.onerror = function () {
+          if (my !== tok) return;
+          if (Date.now() - lastRetry > 60000) {   // address expired or dropped: get a fresh one and continue
+            lastRetry = Date.now();
+            var t = (v.currentTime || 0) * 1000 || at;
+            emit('buffering', true);
+            resolveFinal(url, function (f2) { if (my === tok) start(f2 || url, t); });
+            return;
+          }
+          if (origErr) origErr.apply(this, arguments);
+        };
+      }
+      resolveFinal(url, function (fin) { if (my === tok) start(fin || url, startMs); });
+    };
+    H5.stop = function () { tok++; return realStop.apply(this, arguments); };
+  })();
+
+  /* ---------- Simulated (demo) ---------- */
+  var sim = { t: 0, dur: 0, paused: false, timer: null, live: false };
+  var SIM = {
+    open: function (url, startMs, opts) {
+      var el = document.getElementById('sim-player');
+      el.style.display = 'flex';
+      el.querySelector('.sim-title').textContent = opts.title || '';
+      sim.live = !!opts.live; sim.t = startMs || 0; sim.dur = sim.live ? 0 : (opts.durationHint || 5400000); sim.paused = false;
+      emit('buffering', true);
+      clearInterval(sim.timer);
+      setTimeout(function () {
+        emit('buffering', false); emit('ready');
+        sim.timer = setInterval(function () {
+          if (sim.paused) return;
+          sim.t += 500;
+          emit('time', sim.t);
+          if (sim.dur && sim.t >= sim.dur) { clearInterval(sim.timer); emit('end'); }
+        }, 500);
+      }, 600);
+    },
+    paused: function () { return sim.paused; },
+    play: function () { sim.paused = false; },
+    pause: function () { sim.paused = true; },
+    seek: function (ms) { sim.t = Math.max(0, Math.min(ms, sim.dur || ms)); emit('time', sim.t); },
+    time: function () { return sim.t; },
+    duration: function () { return sim.dur; },
+    stop: function () { clearInterval(sim.timer); document.getElementById('sim-player').style.display = 'none'; },
+    tracks: function () {
+      return { audio: [{ index: 1, label: 'ENGLISH (2ch)' }, { index: 2, label: 'ARABIC (6ch)' }], text: [{ index: 3, label: 'ARABIC' }, { index: 4, label: 'ENGLISH' }], audioCurrent: 1 };
+    },
+    selectTrack: function () {},
+    setAspect: function () {}
+  };
+
+  /* ---------- Android TV: native ExoPlayer behind the (transparent) app page ---------- */
+  function hasNative() { return typeof MdxNative !== 'undefined'; }
+  window.__mdxNative = function (ev, v) {
+    if (ev === 'time') emit('time', Number(v));
+    else if (ev === 'buffering') emit('buffering', v === true || v === 'true');
+    else emit(ev, v);
+  };
+  var NATIVE = {
+    open: function (url, startMs, opts) {
+      document.documentElement.classList.add('native-video');
+      emit('buffering', true);
+      MdxNative.play(url, Math.floor(startMs || 0), !!(opts && opts.live));
+    },
+    paused: function () { try { return MdxNative.isPaused(); } catch (e) { return false; } },
+    play: function () { MdxNative.resume(); },
+    pause: function () { MdxNative.pause(); },
+    seek: function (ms) { MdxNative.seek(Math.max(0, Math.floor(ms))); },
+    time: function () { try { return MdxNative.getTime(); } catch (e) { return 0; } },
+    duration: function () { try { return MdxNative.getDuration(); } catch (e) { return 0; } },
+    stop: function () { try { MdxNative.stop(); } catch (e) {} document.documentElement.classList.remove('native-video'); },
+    tracks: function () { try { return JSON.parse(MdxNative.tracks()); } catch (e) { return { audio: [], text: [] }; } },
+    selectTrack: function (type, index) { try { MdxNative.selectTrack(type, index); if (type === 'TEXT' && index < 0) emit('subtitle', ''); } catch (e) {} },
+    setAspect: function (mode) { try { MdxNative.setAspect(mode); } catch (e) {} }
+  };
+
+  /* LG webOS / browsers: audio + subtitle tracks of the HTML5 player when the stream offers them */
+  H5.tracks = function () {
+    var out = { audio: [], text: [] };
+    if (!video) return out;
+    var at = video.audioTracks, tt = video.textTracks, i;
+    if (at) for (i = 0; i < at.length; i++) {
+      out.audio.push({ index: i, label: (at[i].language || at[i].label || T('Track {0}', i + 1)).toUpperCase() });
+      if (at[i].enabled) out.audioCurrent = i;
+    }
+    if (tt) for (i = 0; i < tt.length; i++) {
+      out.text.push({ index: i, label: (tt[i].language || tt[i].label || T('Subtitle {0}', i + 1)).toUpperCase() });
+      if (tt[i].mode === 'showing') out.textCurrent = i;
+    }
+    return out;
+  };
+  H5.selectTrack = function (type, index) {
+    if (!video) return;
+    var i;
+    if (type === 'AUDIO' && video.audioTracks) for (i = 0; i < video.audioTracks.length; i++) video.audioTracks[i].enabled = i === index;
+    if (type === 'TEXT' && video.textTracks) for (i = 0; i < video.textTracks.length; i++) video.textTracks[i].mode = i === index ? 'showing' : 'disabled';
+  };
+
+  var impl = null;
+  return {
+    on: function (handlers) { cb = handlers || {}; },
+    open: function (url, opts) {
+      opts = opts || {};
+      if (impl) impl.stop();
+      impl = /^demo:/.test(url) ? SIM : hasAV() ? AV : hasNative() ? NATIVE : H5;
+      impl.open(url, opts.startMs || 0, opts);
+    },
+    paused: function () { return impl ? impl.paused() : true; },
+    toggle: function () { if (!impl) return; if (impl.paused()) impl.play(); else impl.pause(); },
+    play: function () { if (impl) impl.play(); },
+    pause: function () { if (impl) impl.pause(); },
+    seek: function (ms) { if (impl) impl.seek(ms); },
+    time: function () { return impl ? impl.time() : 0; },
+    duration: function () { return impl ? impl.duration() : 0; },
+    stop: function () { if (impl) impl.stop(); impl = null; },
+    tracks: function () { return impl ? impl.tracks() : { audio: [], text: [] }; },
+    selectTrack: function (t, i) { if (impl) impl.selectTrack(t, i); },
+    setAspect: function (m) { if (impl) impl.setAspect(m); },
+    isTV: hasAV
+  };
+})();

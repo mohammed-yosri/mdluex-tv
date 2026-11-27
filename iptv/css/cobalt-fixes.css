@@ -1,0 +1,102 @@
+/* cobalt-fixes.css — layout overrides for Cobalt 19 (no flexbox, no grid, no
+   table display; only inline-block + absolute work). Loaded AFTER app.css and
+   scoped to html.cobalt (set by cobalt-compat.js). Converts the app's flex
+   layouts to inline-block / float / absolute equivalents.
+   The page skeleton (#stage/#app-root/.hero/.rows) already uses absolute
+   positioning, so this focuses on the flex components. */
+
+/* ---- generic: neutralise flex so children fall back predictably ---- */
+.cobalt .row-track, .cobalt .grid, .cobalt .btn-row, .cobalt .seasons,
+.cobalt .sura-grid, .cobalt .osd-hints, .cobalt .pin-dots,
+.cobalt .account-card, .cobalt .pin-pad { font-size: 0; white-space: nowrap; }
+.cobalt .grid, .cobalt .account-card, .cobalt .btn-row { white-space: normal; }
+
+/* ---- sidebar (column of nav items) ---- */
+.cobalt #sidebar { display: block; }
+.cobalt #sidebar .logo { display: block; white-space: nowrap; }
+.cobalt #sidebar .logo .mark,
+.cobalt #sidebar .logo .word { display: inline-block; vertical-align: middle; }
+.cobalt .nav-item { display: block; white-space: nowrap; }
+.cobalt .nav-item svg,
+.cobalt .nav-item span,
+.cobalt .nav-item .avatar { display: inline-block; vertical-align: middle; }
+.cobalt .nav-spacer { display: none; }
+.cobalt .nav-item.profile { position: absolute; bottom: 18px; left: 0; right: 0; }
+
+/* ---- topbar: title left, clock/account right ---- */
+.cobalt #topbar { display: block; }
+.cobalt #page-title { display: inline-block; vertical-align: middle; }
+.cobalt #top-right { float: right; }
+.cobalt #top-right > * { display: inline-block; vertical-align: middle; margin-left: 26px; }
+.cobalt .chip { display: inline-block; vertical-align: middle; }
+.cobalt .chip > * { display: inline-block; vertical-align: middle; }
+
+/* ---- hint bar ---- */
+.cobalt #hintbar { display: block; white-space: nowrap; }
+.cobalt .hint { display: inline-block; vertical-align: middle; margin-right: 36px; }
+.cobalt .hint > * { display: inline-block; vertical-align: middle; }
+
+/* ---- buttons / button rows ---- */
+.cobalt .btn { display: inline-block; vertical-align: middle; font-size: 26px; }
+.cobalt .btn > * { display: inline-block; vertical-align: middle; }
+.cobalt .btn-row > .btn { margin-right: 20px; }
+
+/* ---- welcome / modal centering (page skeleton is absolute full-screen) ---- */
+.cobalt .welcome { display: block; text-align: center; }
+.cobalt .welcome > * { text-align: left; }
+.cobalt .modal-wrap { display: block; text-align: center; }
+.cobalt .modal-wrap > * { display: inline-block; vertical-align: middle; text-align: left; }
+.cobalt .modal-wrap:before { content: ""; display: inline-block; height: 100%; vertical-align: middle; }
+
+/* ---- horizontal content rails (Netflix rows) ---- */
+.cobalt .row-track { display: block; }
+.cobalt .row-track > .card { display: inline-block; vertical-align: top; white-space: normal; font-size: 16px; }
+
+/* ---- VOD grid ---- */
+.cobalt .browse { display: block; }
+.cobalt .grid { display: block; }
+.cobalt .grid > .card { display: inline-block; vertical-align: top; white-space: normal; font-size: 16px; margin: 0 22px 26px 0; }
+.cobalt .cat-col { display: inline-block; vertical-align: top; }
+.cobalt .grid-col { display: inline-block; vertical-align: top; }
+
+/* ---- live TV: channel list + preview ---- */
+.cobalt .live { display: block; }
+.cobalt .ch-col, .cobalt .preview-col { display: inline-block; vertical-align: top; }
+.cobalt .ch { display: block; white-space: nowrap; font-size: 16px; }
+.cobalt .ch > * { display: inline-block; vertical-align: middle; font-size: 24px; margin-right: 18px; }
+.cobalt .ch .name { font-size: 26px; }
+
+/* ---- series: seasons + episodes ---- */
+.cobalt .season-tab { display: inline-block; vertical-align: middle; margin-right: 14px; }
+.cobalt .ep { display: block; white-space: nowrap; }
+.cobalt .ep > * { display: inline-block; vertical-align: middle; white-space: normal; margin-right: 26px; }
+
+/* ---- space-between rows (title left, value right) via float ---- */
+.cobalt .cat, .cobalt .set-row, .cobalt .menu-item,
+.cobalt .mtopbar, .cobalt .osd-top, .cobalt .osd-times { display: block; }
+.cobalt .cat:after, .cobalt .set-row:after, .cobalt .menu-item:after,
+.cobalt .mtopbar:after, .cobalt .osd-top:after, .cobalt .osd-times:after { content: ""; display: block; clear: both; }
+.cobalt .set-row > *:last-child, .cobalt .menu-item > *:last-child { float: right; }
+
+/* ---- search box ---- */
+.cobalt .search-box { display: block; white-space: nowrap; }
+.cobalt .search-box > * { display: inline-block; vertical-align: middle; margin-right: 20px; }
+
+/* ---- forms: playlist add (two columns form + QR) ---- */
+.cobalt .pl-cols { display: block; }
+.cobalt .pl-cols .pl-form { display: inline-block; vertical-align: top; width: 60%; }
+.cobalt .pl-cols .pl-qr { display: inline-block; vertical-align: top; width: 36%; text-align: center; }
+.cobalt .pw-row { display: block; white-space: nowrap; }
+.cobalt .pw-row > * { display: inline-block; vertical-align: middle; }
+
+/* ---- player OSD bits (keep simple, centered) ---- */
+.cobalt .osd-center { display: block; text-align: center; }
+.cobalt .osd-live { display: block; white-space: nowrap; }
+.cobalt .osd-live > * { display: inline-block; vertical-align: middle; margin-right: 30px; }
+.cobalt .osd-hints > .hint { display: inline-block; }
+
+/* ---- generic fallback: any remaining inline-flex becomes inline-block ---- */
+.cobalt .ini, .cobalt .yt-ch, .cobalt .yt-ch .av, .cobalt .mnum,
+.cobalt .m-sura .medal, .cobalt .m-sura .cart, .cobalt .quran-bar .qbtn,
+.cobalt .touch-ctl .tbtn, .cobalt .quran-bar .qtbtn,
+.cobalt .pw-row .pw-toggle { display: inline-block; text-align: center; }
