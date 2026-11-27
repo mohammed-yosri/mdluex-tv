@@ -85,14 +85,21 @@ var Player = (function () {
       video.onplaying = function () { emit('buffering', false); };
       video.ontimeupdate = function () { emit('time', video.currentTime * 1000); };
       video.onended = function () { emit('end'); };
-      video.onerror = function () { emit('error', 'This browser cannot play this stream (TS/HLS streams play on the TV).'); };
       video.onloadedmetadata = function () { if (startMs > 0) video.currentTime = startMs / 1000; emit('ready'); };
       emit('buffering', true);
-      // Cobalt's native <video> can't demux HLS/TS, so feed those through hls.js
-      // (MSE). In application mode the decoder is wired up, so this plays.
       var isHls = /\.m3u8(\?|#|$)/i.test(url) || /\.ts(\?|#|$)/i.test(url);
       if (H5._hls) { try { H5._hls.destroy(); } catch (e) {} H5._hls = null; }
-      if (isHls && window.Hls && window.Hls.isSupported()) {
+      var triedHls = false;
+      // In VIDAA application mode the native <video> decoder plays HLS/TS directly
+      // (the channel preview proves it), so use it first — it handles live streams
+      // the hls.js MSE path struggles with on this old engine. Fall back to hls.js
+      // only if native actually errors.
+      function startHls() {
+        if (triedHls || !isHls || !(window.Hls && window.Hls.isSupported())) {
+          emit('error', T('Could not play this stream')); return;
+        }
+        triedHls = true;
+        try { video.removeAttribute('src'); video.load(); } catch (e) {}
         var hls = new window.Hls({ enableWorker: false, lowLatencyMode: false, backBufferLength: 30 });
         H5._hls = hls;
         hls.on(window.Hls.Events.ERROR, function (e, d) {
@@ -103,12 +110,11 @@ var Player = (function () {
           }
         });
         hls.on(window.Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
-        hls.loadSource(url);
-        hls.attachMedia(video);
-      } else {
-        video.src = url;
-        video.play().catch(function () {});
+        hls.loadSource(url); hls.attachMedia(video);
       }
+      video.onerror = function () { startHls(); };
+      video.src = url;
+      video.play().catch(function () {});
     },
     paused: function () { return video && video.paused; },
     play: function () { if (video) video.play().catch(function () {}); },
