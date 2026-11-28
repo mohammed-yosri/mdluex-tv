@@ -1,0 +1,118 @@
+#app-root .nav-item.focused { background: #f4f4f6; color: #111; }
+#app-root .nav-item.focused svg { color: #111; }
+#app-root .nav-item.profile.focused .avatar { box-shadow: 0 0 0 3px #111; }
+#app-root .scroll-y { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; padding-bottom: 80px; }
+#app-root .btn-row { display: flex; gap: 20px; flex-wrap: wrap; }
+#app-root .btn { height: 66px; padding: 0 34px; border-radius: 8px; display: inline-flex; align-items: center; gap: 14px;
+  font-size: 26px; font-weight: 700; background: rgba(110,110,125,.55); color: #f4f4f6; white-space: nowrap; }
+#app-root .btn svg { width: 30px; height: 30px; }
+#app-root .btn.primary { background: #f4f4f6; color: #111; }
+#app-root .btn.focused { background: #d11515; color: #fff; transform: scale(1.06); box-shadow: 0 8px 30px rgba(209,21,21,.35); }
+#app-root .btn.small { height: 54px; font-size: 22px; padding: 0 24px; }
+#app-root .card.focused::after { opacity: 1; }
+#app-root .card.focused { transform: scale(1.1); z-index: 3; }
+#app-root .cat.focused { background: #f4f4f6; color: #111; }
+#app-root .cat.focused small { color: #444; }
+#app-root .grid-col { flex: 1; overflow: hidden; padding: 0 40px 70px 20px; }
+#app-root .grid { display: flex; flex-wrap: wrap; gap: 26px 22px; padding: 18px 20px 80px; }
+#app-root .grid .card { scroll-margin: 140px 40px; }
+#app-root .ch.focused { background: #f4f4f6; color: #111; }
+#app-root .ch.focused .num { color: #555; }
+#app-root .season-tab.focused { background: #f4f4f6; color: #111; }
+#app-root .ep.focused { background: #252525; box-shadow: inset 0 0 0 3px #f4f4f6; }
+#app-root .input.focused, #app-root .input:focus { border-color: #d11515; background: #252525; }
+#app-root .set-row.focused { background: #f4f4f6; color: #111; }
+#app-root .set-row.focused .v { color: #333; }
+#app-root .modal .btn-row { margin-top: 26px; }
+#app-root .modal .menu { max-height: 680px; overflow: hidden; }
+#app-root .menu-item { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-radius: 8px; font-size: 25px; scroll-margin: 40px; }
+#app-root .menu-item .v { color: #9a9aa8; font-size: 21px; }
+#app-root .menu-item.checked::after { content: "✓"; color: #d11515; font-weight: 900; margin-left: 20px; }
+#app-root .menu-item.focused { background: #f4f4f6; color: #111; }
+#app-root .menu-head { font-size: 20px; color: #9a9aa8; text-transform: uppercase; letter-spacing: 2px; margin: 18px 24px 8px; }
+#app-root .pin-pad .btn { justify-content: center; padding: 0; }
+#app-root .spinner { width: 80px; height: 80px; border-radius: 50%; border: 7px solid rgba(255,255,255,.15); border-top-color: #d11515; animation: spin .8s linear infinite; }
+#app-root .center-spin { position: absolute; left: 50%; top: 50%; margin: -40px 0 0 -40px; }
+#app-root #player-spinner { position: absolute; left: 50%; top: 50%; margin: -40px 0 0 -40px; z-index: 3; }
+#app-root .no-flex-gap .btn { gap: 0; }
+#app-root .no-flex-gap .btn > * + * { -webkit-margin-start: 14px; margin-inline-start: 14px; }
+#app-root .no-flex-gap .btn-row { gap: 0; margin-bottom: -20px; }
+#app-root .no-flex-gap .btn-row > * { -webkit-margin-end: 20px; margin-inline-end: 20px; margin-bottom: 20px; }
+#app-root .no-flex-gap .grid { gap: 0; }
+#app-root .no-flex-gap .grid > * { margin: 0 22px 26px 0; }
+#app-root html[dir=rtl] .menu-item.checked::after { margin-left: 0; margin-right: 20px; }
+#app-root .yt-ch.focused { background: #f4f4f6; color: #111; transform: scale(1.06); }
+#app-root .yt-ch.focused small { color: #444; }
+#app-root .quran-bg, #app-root .mushaf { background-color: #160504;
+  background-image:
+    radial-gradient(ellipse at 50% 30%, rgba(110,20,15,.85) 0%, rgba(22,5,4,0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23f0b9b1' stroke-opacity='.10' stroke-width='1.4'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Cpath d='M0 40h14M66 40h14M40 0v14M40 66v14'/%3E%3C/g%3E%3C/svg%3E"); }
+#app-root .quran-banner { text-align: center; padding: 120px 60px 26px; will-change: transform; }
+#app-root .quran-banner .qb-sub { font-size: 24px; line-height: 1.5; color: #d9b3ad; margin: 0 0 30px; }
+#app-root .quran-banner .btn-row { justify-content: center; }
+#app-root .quran-banner .btn svg { width: 30px; height: 30px; }
+#app-root .sura-grid { padding: 10px 60px 60px; justify-content: center; }
+#app-root .sura { flex: none; position: relative; width: 336px; height: 118px; border-radius: 12px; background: rgba(110,20,15,.55);
+  border: 1px solid rgba(240,185,177,.32); display: flex; align-items: center; padding: 0 22px; transition: transform .14s ease; will-change: transform; }
+#app-root .sura .no { position: relative; width: 58px; height: 58px; flex: none; display: flex; align-items: center; justify-content: center;
+  font-size: 21px; font-weight: 800; color: #f6d2cc; -webkit-margin-end: 20px; margin-inline-end: 20px; }
+#app-root .sura .no::after { transform: rotate(45deg); }
+#app-root .sura .tx { min-width: 0; }
+#app-root .sura .ar { font-family: "Amiri Quran", serif; font-size: 34px; line-height: 1.6; white-space: nowrap; color: #fdf3e6; }
+#app-root .sura .en { font-size: 18px; line-height: 1.4; margin-top: 2px; color: #d9b3ad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app-root .sura.focused { background: #fdf3e6; border-color: #f0b9b1; transform: scale(1.06); z-index: 2; }
+#app-root .sura.focused .ar { color: #6e140f; }
+#app-root .sura.focused .en { color: #7a4a44; }
+#app-root .sura.focused .no { color: #a8251d; }
+#app-root .sura.focused .no::before, #app-root .sura.focused .no::after { border-color: #a8251d; }
+#app-root .no-flex-gap .sura-grid > * { margin: 0 11px 22px; }
+#app-root.immersive #view { left: 0 !important; right: 0 !important; }
+#app-root .mushaf { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+#app-root .m-sura .arab { flex: 1; height: 96%; background: url(../images/q-end.svg) center / auto 100%; background-repeat: round no-repeat; }
+#app-root .m-sura .medal small { font-family: "Mushaf Bold", serif; font-size: .3em; color: #111; }
+#app-root .m-sura .medal b { font-family: "Cairo", sans-serif; font-size: .34em; margin-top: .1em; color: #111; }
+#app-root .m-sura .cart { flex: none; width: 40%; height: 1.7em; margin: 0 .25em; display: flex; align-items: center; justify-content: center;
+  background: url(../images/q-cart.svg) center / 100% 100% no-repeat; }
+#app-root .m-sura .cart span { font-size: .95em; line-height: 1; color: #111; }
+#app-root .quran-bar.off { opacity: 0; transform: translateX(-50%) translateY(30px); }
+#app-root .quran-bar .qbtn { width: 62px; height: 62px; flex: none; border-radius: 50%; background: #fdf3e6; color: #8a1a13; display: flex; align-items: center; justify-content: center; }
+#app-root .quran-bar .qbtn svg { width: 34px; height: 34px; }
+#app-root .quran-bar .qbtn.focused { box-shadow: 0 0 0 4px #f6e3b0; }
+#app-root .quran-bar .meta { -webkit-margin-start: 20px; margin-inline-start: 20px; width: 400px; flex: none; font-family: "Cairo", sans-serif; }
+#app-root .quran-bar .where { font-size: 25px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app-root .quran-bar .who { font-size: 19px; color: #d6c28f; }
+#app-root .quran-bar .qprog { flex: 1; min-width: 80px; height: 8px; border-radius: 4px; background: rgba(246,227,176,.22); overflow: hidden; margin: 0 20px; }
+#app-root .quran-bar .qprog i { display: block; height: 100%; width: 100%; background: #f0b9b1; border-radius: 4px; transform: scaleX(0); transform-origin: right center; will-change: transform; }
+#app-root .quran-bar .qtime { font-size: 21px; color: #d6c28f; direction: ltr; width: 130px; flex: none; text-align: center; }
+#app-root .quran-bar .qhints { display: flex; font-size: 17px; color: #b9c9bf; -webkit-margin-start: 10px; margin-inline-start: 10px; flex: none; }
+#app-root .quran-bar .qhints .hint { -webkit-margin-start: 14px; margin-inline-start: 14px; }
+#app-root .quran-bar .qhints .key { background: rgba(246,227,176,.16); color: #f6e3b0; }
+#app-root .mushaf.loading .qbtn { animation: qpulse 1s ease-in-out infinite; }
+#app-root .quran-error { margin: auto; padding: 120px 60px; text-align: center; font-size: 34px; color: #6e140f; }
+#app-root .mushaf.preparing .mpaper, #app-root .mushaf.preparing .quran-bar { opacity: 0; }
+#app-root .mushaf .quran-bar { will-change: opacity, transform; }
+#app-root .touch-ctl .tbtn.focused { background: #d11515; border-color: #d11515; }
+#app-root .quran-bar .qtbtn { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px;
+  background: rgba(246,227,176,.16); color: #fdf3e6; -webkit-margin-start: 12px; margin-inline-start: 12px; }
+#app-root .quran-bar .qtbtn.focused { background: #fdf3e6; color: #8a1a13; }
+#app-root .osd-eps .ep-btn.sel, #app-root .osd-eps .ep-btn.focused { background: rgba(209,21,21,.9); border-color: #fff; }
+#app-root .osd-eps .ep-btn.sel .lab, #app-root .osd-eps .ep-btn.focused .lab { color: #fff; }
+#app-root .ep-row.focused { background: #252525; border-color: #fff; }
+#app-root html.phone .modal .menu { max-height: 520px; }
+
+/* ---- Quran overlay structure (PrayerTV host) ---- */
+#app-root.qscreen { position:absolute; left:0; top:0; width:1920px; height:1080px; z-index:50; background:#06080c; color:#f1ecdf; overflow:hidden; font-family:Georgia,"Times New Roman",serif; }
+#app-root.hidden { display:none; }
+#app-root #q-main { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; }
+#app-root .q-hints { position:absolute; left:0; right:0; bottom:12px; text-align:center; font-size:20px; color:#cfc8b6; z-index:6; }
+#app-root .q-hints span { margin:0 18px; background:rgba(0,0,0,.55); padding:4px 12px; border-radius:12px; }
+#app-root .q-hints b { color:#e3c36f; font-weight:normal; }
+#app-root .q-toast { position:absolute; left:960px; bottom:90px; -webkit-transform:translateX(-50%); transform:translateX(-50%); background:#16203a; border:1px solid #2a3a5c; padding:12px 22px; border-radius:10px; font-size:26px; opacity:0; -webkit-transition:.2s; transition:.2s; z-index:60; }
+#app-root .q-toast.show { opacity:1; }
+#app-root .q-menu { position:absolute; left:0; top:0; width:1920px; height:1080px; display:none; z-index:40; background:rgba(0,0,0,.62); }
+#app-root .q-menu.show { display:block; }
+#app-root .q-sheet { position:absolute; left:960px; top:540px; -webkit-transform:translate(-50%,-50%); transform:translate(-50%,-50%); width:900px; max-height:800px; overflow:auto; background:#0b0e14; border:1px solid rgba(214,178,94,.55); border-radius:18px; padding:30px 36px; }
+#app-root .q-sheet-title { color:#e3c36f; font-size:40px; margin-bottom:16px; font-weight:300; }
+#app-root .q-sheet-list .setting { display:block; padding:14px 20px; border-radius:10px; font-size:30px; color:#f1ecdf; }
+#app-root .q-sheet-list .setting .val { float:right; color:#e3c36f; }
+#app-root .focusable.focused { outline:2px solid #e3c36f; outline-offset:-2px; background:rgba(201,166,91,.16); }

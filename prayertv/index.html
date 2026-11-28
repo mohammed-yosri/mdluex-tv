@@ -6,7 +6,8 @@
 <title>Prayer Dashboard</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261128025104">
+<link rel="stylesheet" href="css/style.css?v=1795900100">
+<link rel="stylesheet" href="css/quran.css?v=1795900100">
 </head>
 <body>
 <div id="app" class="app">
@@ -107,6 +108,107 @@
 
 <div id="dim" class="dim"></div>
 
-<script src="app.bundle.js?v=20261128025104"></script>
+<!-- Quran reader (ported natively from the Mdluex IPTV app; plain ES5, not bundled) -->
+<div id="app-root" class="qscreen hidden">
+  <main id="q-main"></main>
+  <div id="q-hints" class="q-hints"></div>
+  <div id="q-toast" class="q-toast"></div>
+  <div id="q-menu-layer" class="q-menu"></div>
+</div>
+
+<!-- (local Mac phone-home diagnostics removed for the public Pages build) -->
+<script>
+// Fit the fixed 1920x1080 design to the real app-mode viewport (1280x720 here;
+// the Chrome-47 webview ignores the viewport meta). Scale the BODY with a
+// transform so position:fixed overlays (settings/sequence) scale too.
+function __fit(){try{
+  var w=window.innerWidth||document.documentElement.clientWidth||1920;
+  var h=window.innerHeight||document.documentElement.clientHeight||1080;
+  var s=Math.min(w/1920,h/1080);
+  document.documentElement.style.zoom='';
+  var b=document.body;
+  b.style.width='1920px'; b.style.height='1080px'; b.style.overflow='hidden';
+  b.style.webkitTransformOrigin='0 0'; b.style.transformOrigin='0 0';
+  b.style.webkitTransform='scale('+s+')'; b.style.transform='scale('+s+')';
+}catch(e){}}
+// Cover the location baked into bg.jpg (it says the original author's city).
+function __cityCover(){try{
+  var app=document.getElementById('app'); if(!app) return;
+  var locEl=document.getElementById('location');
+  var city=(locEl&&locEl.textContent)?locEl.textContent.split('·')[0].trim():'';
+  if(!city) return;
+  var c=document.getElementById('__citycover');
+  if(!c){c=document.createElement('div');c.id='__citycover';app.appendChild(c);
+    c.style.cssText='position:absolute;left:700px;top:10px;width:520px;height:64px;z-index:6;'
+      +'text-align:center;line-height:64px;font-size:34px;color:#f1ecdf;'
+      +'font-family:Georgia,"Times New Roman",serif;background:#0e1730;'
+      +'border:1px solid rgba(214,178,94,0.55);border-radius:16px;'
+      +'box-shadow:0 0 0 1px rgba(0,0,0,0.5),0 10px 40px rgba(0,0,0,0.45)';}
+  c.textContent=city;
+}catch(e){}}
+function __tune(){__fit();__cityCover();}
+__fit(); window.addEventListener('resize',__fit);
+</script>
+<script src="app.bundle.js?v=1795900100"></script>
+<script>
+__tune(); setInterval(__tune,2000);
+setTimeout(function(){__tune(); if(window.__ptv)window.__ptv.post({phase:'after-bundle+1.5s',
+  clock:(document.getElementById('clock')||{}).textContent,
+  loc:(document.getElementById('location')||{}).textContent,
+  verse:((document.querySelector('.col.verse .en')||{}).textContent||'').slice(0,60),
+  iw:window.innerWidth, ih:window.innerHeight, dpr:window.devicePixelRatio});},1500);
+</script>
+
+<!-- Quran reader: plain ES5 scripts (Chrome-47 safe, NOT bundled). Order matters:
+     h() helper, then Focus, then the App/K/Store shims, then the feature. -->
+<script src="js/qhelper.js?v=1795900100"></script>
+<script src="js/focus.js?v=1795900100"></script>
+<script src="js/qapp.js?v=1795900100"></script>
+<script src="js/quran.js?v=1795900100"></script>
+<script>
+// The Quran open-trigger (INFO / "2") and all in-Quran key routing live in qapp.js
+// on a window-capture listener, so they win over PrayerTV's document keydown handler.
+// Here we just add the discoverable footer hint.
+(function(){
+  try{
+    var f=document.querySelector('footer.hints');
+    if(f){ var s=document.createElement('span');
+      s.innerHTML='<b class="key">②</b> Quran';
+      f.insertBefore(s, f.lastElementChild); }
+  }catch(_){}
+})();
+</script>
+
+<!-- Web-remote poller: phone POSTs to the Mac server /api/command; this polls
+     that queue and dispatches synthetic key events into the app. Plain ES5. -->
+<script>
+(function(){
+  var SRV='http://192.168.100.72:8787';
+  var CODES={up:38,down:40,left:37,right:39,ok:13,enter:13,back:8,home:457,
+    red:403,green:404,yellow:405,blue:406,
+    play:415,pause:19,stop:413,rewind:412,forward:417,info:457};
+  function dispatch(cmd){
+    var code=CODES[cmd]; if(!code) return;
+    var ev;
+    try{ ev=new KeyboardEvent('keydown',{bubbles:true,cancelable:true}); }
+    catch(e){ ev=document.createEvent('Event'); ev.initEvent('keydown',true,true); }
+    try{Object.defineProperty(ev,'keyCode',{get:function(){return code;}});}catch(e){}
+    try{Object.defineProperty(ev,'which',{get:function(){return code;}});}catch(e){}
+    (document.activeElement||document.body||document).dispatchEvent(ev);
+    document.dispatchEvent(ev);
+    if(window.__ptv)window.__ptv.post({phase:'REMOTE',cmd:cmd,code:code});
+  }
+  function poll(){
+    try{
+      var x=new XMLHttpRequest();
+      x.open('GET',SRV+'/api/command',true);
+      x.onload=function(){ try{ var d=JSON.parse(x.responseText||'{}');
+        var a=d.cmds||[]; for(var i=0;i<a.length;i++) dispatch(a[i]); }catch(e){} };
+      x.send();
+    }catch(e){}
+  }
+  setInterval(poll,800);
+})();
+</script>
 </body>
 </html>

@@ -186,3 +186,10 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #06080
 .seq-info{position:absolute;left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
 .seq.video .seq-info{left:60px;top:auto;bottom:50px;-webkit-transform:none;transform:none}
 .prayer{padding-top:28px}
+
+/* Chrome 47: `inset` is unsupported and position:fixed isn't scaled by the body
+   transform. Make full-screen overlays absolute with explicit sides so they
+   size correctly AND scale with the body. */
+.settings, .seq { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; right: auto; bottom: auto; }
+.dim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; right: auto; bottom: auto; }
+.seq-awake, .seq .seq-stage { left: 0; top: 0; width: 1920px; height: 1080px; right: auto; bottom: auto; }
