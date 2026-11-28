@@ -209,11 +209,11 @@
   var cityById = (id) => CITIES.find((c) => c.id === id) || CITIES[0];
 
   // js/settings.js
-  var KEY = "prayertv.settings.v1";
+  var KEY = "prayertv.settings.v2";
   var DEFAULTS = {
     lang: "en",
     // 'en' | 'ar'
-    method: "ISNA",
+    method: "Egypt",
     asr: "standard",
     // 'standard' | 'hanafi'
     highLat: "angle",
@@ -248,8 +248,8 @@
     // per-prayer playback config; null = DEFAULT_SEQUENCE from sequencer.js
     // Alberta Time = UTC-6 year-round since Nov 1 2026. The TV's tz tables for America/Edmonton may be stale,
     // so we use America/Regina (also UTC-6 year-round, stable for decades) to get the same wall clock reliably.
-    cityId: "calgary",
-    location: { lat: 51.0447, lng: -114.0719, timeZone: "America/Regina", label: "Calgary" }
+    cityId: "cairo",
+    location: { lat: 30.0444, lng: 31.2357, timeZone: "Africa/Cairo", label: "Cairo" }
   };
   function deepMerge(a, b) {
     const out = __spreadValues({}, a);

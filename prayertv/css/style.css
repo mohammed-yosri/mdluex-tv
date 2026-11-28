@@ -156,22 +156,22 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #06080
 .diag-log .k-frozen, .diag-log .k-fire { color: #ffb347; }
 .diag-log .k-probe { color: #9fd3ff; }
 
-/* ===== Cobalt 19 compatibility: no flexbox / grid ===== */
+/* ===== Cobalt 19 compatibility: no flexbox / grid (float-based) ===== */
 .cd-grid{display:block;text-align:center}
 .cd-num,.cd-sep{display:inline-block;vertical-align:baseline}
 .cd-cap{display:none}
 .night-panel{display:block}
 .np-row{display:block;height:25%}
 .np-row b{float:right}
-.prayers{display:block;font-size:0}
-.prayer{display:inline-block;vertical-align:top;width:322px;margin-right:14px}
+.prayers{display:block}
+.prayers:after{content:'';display:block;clear:both}
+.prayer{float:left;width:318px;margin-right:14px}
 .prayer:last-child{margin-right:0}
-.prayer>*{font-size:initial}
-.bottom{display:block;font-size:0}
-.bottom>*{font-size:initial}
-.col{display:inline-block;vertical-align:top;width:54%}
+.bottom{display:block}
+.bottom:after{content:'';display:block;clear:both}
+.col{float:left;width:52%}
 .col.verse{width:44%}
-.vsep{display:inline-block;vertical-align:top;height:240px}
+.vsep{float:left;width:1px;height:240px;margin:0 1%}
 .col .body{display:block}
 .col-head{display:block}
 .col-head .ref{float:right}
