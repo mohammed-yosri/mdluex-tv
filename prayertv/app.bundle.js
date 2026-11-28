@@ -50,19 +50,7 @@
     return { decl, eqt };
   }
   function tzOffsetHours(date, timeZone) {
-    const f = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      hour12: false,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
-    });
-    const p = Object.fromEntries(f.formatToParts(date).map((x) => [x.type, x.value]));
-    const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
-    return (asUTC - date.getTime()) / 36e5;
+    return -date.getTimezoneOffset() / 60;
   }
   function computeTimes(ymd, cfg2) {
     const method = METHODS[cfg2.method] || METHODS.ISNA;
@@ -107,8 +95,7 @@
     return { times, local };
   }
   function ymdInZone(date, timeZone) {
-    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date).map((x) => [x.type, x.value]));
-    return { year: +p.year, month: +p.month, day: +p.day };
+    return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
   }
   function nightTimes(ymd, cfg2) {
     const today = computeTimes(ymd, cfg2);
@@ -543,18 +530,35 @@
   var PRAYER_AR = { fajr: "\u0627\u0644\u0641\u062C\u0631", sunrise: "\u0627\u0644\u0634\u0631\u0648\u0642", dhuhr: "\u0627\u0644\u0638\u0647\u0631", asr: "\u0627\u0644\u0639\u0635\u0631", maghrib: "\u0627\u0644\u0645\u063A\u0631\u0628", isha: "\u0627\u0644\u0639\u0634\u0627\u0621" };
 
   // js/hijri.js
+  var MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var MONTHS_AR = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+  var DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var DAYS_AR = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0625\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
+  var HIJRI_EN = ["Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani", "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qa'dah", "Dhu al-Hijjah"];
+  var HIJRI_AR = ["\u0645\u062D\u0631\u0645", "\u0635\u0641\u0631", "\u0631\u0628\u064A\u0639 \u0627\u0644\u0623\u0648\u0644", "\u0631\u0628\u064A\u0639 \u0627\u0644\u0622\u062E\u0631", "\u062C\u0645\u0627\u062F\u0649 \u0627\u0644\u0623\u0648\u0644\u0649", "\u062C\u0645\u0627\u062F\u0649 \u0627\u0644\u0622\u062E\u0631\u0629", "\u0631\u062C\u0628", "\u0634\u0639\u0628\u0627\u0646", "\u0631\u0645\u0636\u0627\u0646", "\u0634\u0648\u0627\u0644", "\u0630\u0648 \u0627\u0644\u0642\u0639\u062F\u0629", "\u0630\u0648 \u0627\u0644\u062D\u062C\u0629"];
+  function gregToHijri(gy, gm, gd) {
+    const jd = Math.floor(1461 * (gy + 4800 + Math.floor((gm - 14) / 12)) / 4) + Math.floor(367 * (gm - 2 - 12 * Math.floor((gm - 14) / 12)) / 12) - Math.floor(3 * Math.floor((gy + 4900 + Math.floor((gm - 14) / 12)) / 100) / 4) + gd - 32075;
+    let l = jd - 1948440 + 10632;
+    const n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    const j = Math.floor((10985 - l) / 5316) * Math.floor(50 * l / 17719) + Math.floor(l / 5670) * Math.floor(43 * l / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
+    const m = Math.floor(24 * l / 709);
+    const d = l - Math.floor(709 * m / 24);
+    const y = 30 * n + j - 30;
+    return { y, m, d };
+  }
   function hijriString(date, lang, offsetDays, timeZone) {
-    const d = new Date(date.getTime() + (offsetDays || 0) * 864e5);
-    const locale = (lang === "ar" ? "ar-SA" : "en") + "-u-ca-islamic-umalqura" + (lang === "ar" ? "-nu-arab" : "");
-    try {
-      return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone }).format(d) + (lang === "ar" ? " \u0647\u0640" : "");
-    } catch (e) {
-      return "";
-    }
+    const dt = new Date(date.getTime() + (offsetDays || 0) * 864e5);
+    const h = gregToHijri(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    const names = lang === "ar" ? HIJRI_AR : HIJRI_EN;
+    const mn = names[(h.m - 1 + 12) % 12] || "";
+    return lang === "ar" ? h.d + " " + mn + " " + h.y + " \u0647\u0640" : h.d + " " + mn + " " + h.y;
   }
   function gregorianString(date, lang, timeZone) {
-    const locale = lang === "ar" ? "ar-EG" : "en-CA";
-    return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone }).format(date);
+    const months = lang === "ar" ? MONTHS_AR : MONTHS_EN;
+    const days = lang === "ar" ? DAYS_AR : DAYS_EN;
+    return days[date.getDay()] + ", " + date.getDate() + " " + months[date.getMonth()] + " " + date.getFullYear();
   }
 
   // js/import-core.js
@@ -802,9 +806,8 @@
   }
   function indexFor(date, rotate, timeZone, prayersPassed = 0) {
     if (!items.length) return -1;
-    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hour12: false }).formatToParts(date).map((x) => [x.type, x.value]));
-    const dayNum = Math.floor(Date.UTC(+p.year, +p.month - 1, +p.day) / 864e5);
-    const slot = rotate === "hourly" ? dayNum * 24 + +p.hour % 24 : rotate === "daily" ? dayNum : dayNum * 5 + prayersPassed;
+    const dayNum = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5);
+    const slot = rotate === "hourly" ? dayNum * 24 + date.getHours() : rotate === "daily" ? dayNum : dayNum * 5 + prayersPassed;
     return (slot % items.length + items.length) % items.length;
   }
   function hadithAt(i) {
@@ -818,8 +821,7 @@
   }
   function verseOfDay(date, timeZone) {
     if (!verses.length) return null;
-    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date).map((x) => [x.type, x.value]));
-    const dayNum = Math.floor(Date.UTC(+p.year, +p.month - 1, +p.day) / 864e5);
+    const dayNum = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5);
     return verses[(dayNum % verses.length + verses.length) % verses.length];
   }
 
@@ -1154,7 +1156,7 @@
   var diagOpen = false;
   var lastRenderedDay = "";
   function localHour() {
-    return +new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false, timeZone: S.location.timeZone }).format(/* @__PURE__ */ new Date()) % 24;
+    return (/* @__PURE__ */ new Date()).getHours();
   }
   function isQuiet() {
     const q = S.quiet;
@@ -1166,14 +1168,22 @@
   function cfg() {
     return __spreadProps(__spreadValues({}, S.location), { method: S.method, asr: S.asr, highLat: S.highLat, offsets: S.offsets });
   }
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+  function fmt12(d, ar, h24) {
+    const h = d.getHours(), m = d.getMinutes();
+    if (h24) return pad2(h) + ":" + pad2(m);
+    const ap = ar ? h < 12 ? "\u0635" : "\u0645" : h < 12 ? "AM" : "PM";
+    let hh = h % 12;
+    if (hh === 0) hh = 12;
+    return hh + ":" + pad2(m) + " " + ap;
+  }
   function fmtTime(d) {
-    return new Intl.DateTimeFormat(
-      S.lang === "ar" ? "ar-EG" : "en-US",
-      { hour: "numeric", minute: "2-digit", hour12: !S.clock24, timeZone: S.location.timeZone }
-    ).format(d);
+    return fmt12(d, S.lang === "ar", S.clock24);
   }
   function fmtClock(d) {
-    return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: !S.clock24, timeZone: S.location.timeZone }).format(d);
+    return fmt12(d, false, S.clock24);
   }
   var pad = (n) => String(n).padStart(2, "0");
   var ICONS = { fajr: "\u{1F305}", dhuhr: "\u2600", asr: "\u26C5", maghrib: "\u{1F307}", isha: "\u{1F319}" };
