@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Prayer Dashboard</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" class="app">
+  <div class="bg"></div>
+
+  <div class="panel clock-panel">
+    <div id="clock" class="clock">--:--</div>
+    <div id="greg" class="date"></div>
+    <div id="location" class="loc"></div>
+  </div>
+
+  <div class="panel date-panel">
+    <div id="hijri" class="hijri"></div>
+    <div id="greg2" class="greg2"></div>
+  </div>
+
+  <div class="panel arch">
+    <div id="next-label" class="next-label">Next Prayer</div>
+    <div id="next-name" class="next-name">—</div>
+    <div class="next-sub" data-i18n="until">Time Until Adhan</div>
+    <div class="cd-grid" dir="ltr">
+      <span id="cd-h" class="cd-num">00</span><span class="cd-sep">:</span><span id="cd-m" class="cd-num">00</span><span class="cd-sep">:</span><span id="cd-s" class="cd-num">00</span>
+      <span class="cd-cap" data-i18n="hours">Hours</span><span class="cd-cap" data-i18n="minutes">Minutes</span><span class="cd-cap" data-i18n="seconds">Seconds</span>
+    </div>
+    <div id="next-time" class="next-time"></div>
+  </div>
+
+  <div class="panel night-panel">
+    <div class="np-row"><span data-i18n="sunrise">Sunrise</span><b id="sunrise-t"></b></div>
+    <div class="np-row"><span data-i18n="night_first">First third ends</span><b id="n1"></b></div>
+    <div class="np-row"><span data-i18n="night_mid">Islamic midnight</span><b id="n2"></b></div>
+    <div class="np-row"><span data-i18n="night_last">Last third begins</span><b id="n3"></b></div>
+  </div>
+
+  <div id="prayers" class="prayers"></div>
+
+  <div class="panel bottom">
+    <div id="verse" class="col verse">
+      <div class="col-head"><span id="verse-title">Verse of the Day</span><span id="verse-ref" class="ref"></span></div>
+      <div class="body" id="verse-body"><div id="verse-ar" class="ar" dir="rtl"></div><div id="verse-en" class="en"></div></div>
+    </div>
+    <div class="vsep"></div>
+    <div id="hadith" class="col hadith">
+      <div class="col-head"><span id="hadith-title">Hadith of the Day</span><span id="hadith-ref" class="ref"></span></div>
+      <div class="body" id="hadith-body"><div id="hadith-ar" class="ar" dir="rtl"></div><div id="hadith-en" class="en"></div></div>
+    </div>
+  </div>
+
+  <footer class="hints">
+    <span><b class="key blue">■</b> <span data-i18n="hint_settings">Settings</span></span>
+    <span><b class="key green">■</b> <span data-i18n="hint_sim">Play now</span></span>
+    <span><b class="key yellow">■</b> <span data-i18n="hint_lang">Language</span></span>
+    <span><b class="key red">■</b> <span data-i18n="hint_hadith">Hide Hadith</span></span>
+    <span><b class="key">◀ ▶</b> <span data-i18n="hint_browse">Browse Hadith</span></span>
+    <span id="devmode-warning" class="warn hidden"></span>
+  </footer>
+</div>
+
+<div id="settings" class="settings hidden">
+  <div class="settings-panel">
+    <h2 data-i18n="settings_title">Settings</h2>
+    <div id="settings-list" class="settings-list"></div>
+    <p class="settings-hint" data-i18n="settings_hint">▲▼ choose · ◀ ▶ change · Back to close</p>
+  </div>
+</div>
+
+<!-- Full-screen playback overlay (Adhan / Duaa). Dark by design for OLED. -->
+<div id="seq" class="seq hidden">
+  <div class="seq-stage"></div>
+  <div class="seq-info">
+    <div id="seq-prayer" class="seq-prayer"></div>
+    <div class="seq-countdown"></div>
+    <div id="seq-status" class="seq-status"></div>
+    <div class="seq-hint" data-i18n="seq_hint">Back = stop</div>
+  </div>
+</div>
+
+<!-- Simulation / manual trigger menu (Green button) -->
+<div id="sim" class="settings hidden">
+  <div class="settings-panel">
+    <h2 data-i18n="sim_title">Simulation — play now</h2>
+    <div id="sim-list" class="settings-list"></div>
+    <p class="settings-hint" data-i18n="sim_hint">▲ ▼ choose · OK play · Back to close</p>
+  </div>
+</div>
+
+<!-- Diagnostics (key "0"): lifecycle log + platform probes -->
+<div id="diag" class="settings hidden">
+  <div class="settings-panel diag-panel">
+    <h2>Diagnostics</h2>
+    <div id="diag-log" class="diag-log"></div>
+    <p class="settings-hint">OK = run platform probes · Green = clear log · Back = close</p>
+  </div>
+</div>
+
+<!-- Silent keep-alive audio (prevents screensaver/auto-off while the dashboard is up; tested in Phase 5) -->
+<audio id="keepalive" loop preload="auto"></audio>
+
+<div id="dim" class="dim"></div>
+
+<script src="app.bundle.js"></script>
+</body>
+</html>
