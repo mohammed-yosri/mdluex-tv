@@ -586,6 +586,9 @@ var App = (function () {
     function tick() { document.getElementById('clock').textContent = fmtClock(); var oc = document.querySelector('.osd-top .clock'); if (oc) oc.textContent = fmtClock(); }
     tick(); setInterval(tick, 10000);
     setInterval(function () { if (api && !document.hidden) refreshAccount(); }, 30 * 60 * 1000);
+    // deep link: #quran opens the Quran reader directly (no playlist needed)
+    var deep = (location.hash || '').replace(/^#/, '');
+    if (deep === 'quran') { renderAccountChip(); go('quran', {}, { reset: true }); return; }
     var pl = Store.active();
     if (pl) { usePlaylist(pl); go('home', {}, { reset: true }); }
     else { renderAccountChip(); go('welcome', {}, { reset: true }); }
