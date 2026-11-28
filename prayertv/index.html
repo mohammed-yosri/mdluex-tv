@@ -6,8 +6,8 @@
 <title>Prayer Dashboard</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1795900200">
-<link rel="stylesheet" href="css/quran.css?v=1795900200">
+<link rel="stylesheet" href="css/style.css?v=1795901100">
+<link rel="stylesheet" href="css/quran.css?v=1795901100">
 </head>
 <body>
 <div id="app" class="app">
@@ -116,18 +116,7 @@
   <div id="q-menu-layer" class="q-menu"></div>
 </div>
 
-<script>
-(function(){
-  var R='http://192.168.100.72:8787/api/report';
-  function post(o){try{o.test='ptv';var b=JSON.stringify(o);if(window.fetch)fetch(R,{method:'POST',headers:{'Content-Type':'application/json'},body:b});
-    else{var x=new XMLHttpRequest();x.open('POST',R,true);x.setRequestHeader('Content-Type','application/json');x.send(b);}}catch(e){}}
-  window.__ptv={post:post,errs:[]};
-  post({phase:'html-loaded', ua:(navigator.userAgent||'').slice(0,160)});
-  window.onerror=function(msg,src,line,col,err){post({phase:'JS-ERROR', msg:''+msg, line:line, col:col, stack:(err&&err.stack?(''+err.stack):'').slice(0,400)});};
-  window.addEventListener('unhandledrejection',function(e){post({phase:'PROMISE-REJECT', reason:((e.reason&&e.reason.stack)||''+e.reason).slice(0,400)});});
-  document.addEventListener('keydown',function(e){try{post({phase:'KEY', code:e.keyCode, key:(''+e.key).slice(0,16)});}catch(_){}} ,true);
-})();
-</script>
+<!-- (local diagnostics removed for the public Pages build) -->
 <script>
 // Fit the fixed 1920x1080 design to the real app-mode viewport (1280x720 here;
 // the Chrome-47 webview ignores the viewport meta). Scale the BODY with a
@@ -160,7 +149,7 @@ function __cityCover(){try{
 function __tune(){__fit();__cityCover();}
 __fit(); window.addEventListener('resize',__fit);
 </script>
-<script src="app.bundle.js?v=1795900200"></script>
+<script src="app.bundle.js?v=1795901100"></script>
 <script>
 __tune(); setInterval(__tune,2000);
 setTimeout(function(){__tune(); if(window.__ptv)window.__ptv.post({phase:'after-bundle+1.5s',
@@ -171,11 +160,14 @@ setTimeout(function(){__tune(); if(window.__ptv)window.__ptv.post({phase:'after-
 </script>
 
 <!-- Quran reader: plain ES5 scripts (Chrome-47 safe, NOT bundled). Order matters:
-     h() helper, then Focus, then the App/K/Store shims, then the feature. -->
-<script src="js/qhelper.js?v=1795900200"></script>
-<script src="js/focus.js?v=1795900200"></script>
-<script src="js/qapp.js?v=1795900200"></script>
-<script src="js/quran.js?v=1795900200"></script>
+     legacy shims (isConnected, closest, Object.assign, AbortController…) FIRST —
+     focus.js filters candidates with isConnected, which Chrome 47 lacks — then
+     h() helper, Focus, the App/K/Store shims, and the feature. -->
+<script src="js/legacy.js?v=1795901100"></script>
+<script src="js/qhelper.js?v=1795901100"></script>
+<script src="js/focus.js?v=1795901100"></script>
+<script src="js/qapp.js?v=1795901100"></script>
+<script src="js/quran.js?v=1795901100"></script>
 <script>
 // The Quran open-trigger (INFO / "2") and all in-Quran key routing live in qapp.js
 // on a window-capture listener, so they win over PrayerTV's document keydown handler.
