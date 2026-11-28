@@ -116,3 +116,51 @@
 #app-root .q-sheet-list .setting { display:block; padding:14px 20px; border-radius:10px; font-size:30px; color:#f1ecdf; }
 #app-root .q-sheet-list .setting .val { float:right; color:#e3c36f; }
 #app-root .focusable.focused { outline:2px solid #e3c36f; outline-offset:-2px; background:rgba(201,166,91,.16); }
+
+/* ==== Mushaf reader — core layout + local fallback fonts (were dropped when the
+   IPTV stylesheet was first scoped; without .mscroll's fixed height the whole surah
+   rendered unclipped and page-turns had nothing to clip). From the IPTV app.css. ==== */
+@font-face { font-family: "Cairo"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(../fonts/cairo-arabic.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Amiri Quran"; font-style: normal; font-weight: 400; font-display: block; src: url(../fonts/amiri-quran.woff2) format("woff2"); }
+@font-face { font-family: "Mushaf Bold"; font-style: normal; font-weight: 400; font-display: block; src: url(../fonts/scheherazade-regular.woff2) format("woff2"); }
+
+#app-root .mpaper { position: absolute; top: 12px; right: 12px; bottom: 12px; left: 12px; color: #111; background: #fffaf0; border: 72px solid #fffaf0; border-image: url(../images/q-frame.svg) 72 round; outline: 3px solid #a8251d; box-shadow: 0 0 0 7px #fffaf0, 0 0 0 9px #a8251d, 0 22px 60px rgba(0,0,0,.65); }
+#app-root .minner { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #fcf8dc; border: 3px solid #a8251d; box-shadow: 0 0 0 4px #fffaf0, 0 0 0 6px #a8251d, inset 0 0 0 4px #fcf8dc, inset 0 0 0 5px #d0574d; }
+#app-root .minner::before { content: ''; position: absolute; top: 5px; right: 5px; bottom: 5px; left: 5px; pointer-events: none; border: 12px solid transparent; border-image: url(../images/q-rope.svg) 12 round; }
+#app-root .mtopbar { position: absolute; top: -61px; right: 60px; left: 60px; display: flex; justify-content: space-between; direction: rtl; z-index: 2; }
+#app-root .tcart { min-width: 280px; height: 50px; padding: 0 34px; text-align: center; background: url(../images/q-cart.svg) center / 100% 100% no-repeat; font-family: "Mushaf Bold", "Amiri Quran", serif; font-weight: 400; font-size: 28px; line-height: 50px; color: #111; }
+#app-root .mscroll { position: absolute; top: 30px; right: 52px; bottom: 30px; left: 52px; overflow: hidden; font-family: "Mushaf Bold", "Amiri Quran", serif; font-weight: 400; }
+#app-root .mflow { line-height: 2.15; text-align: justify; text-align-last: center; direction: rtl; padding-bottom: 40vh; }
+#app-root .mtrack { position: relative; will-change: transform; transition: transform .45s ease; }
+#app-root .mhl { position: absolute; top: 0; left: 0; right: 0; height: 0; will-change: transform; transition: transform .45s ease; pointer-events: none; }
+#app-root .mhl .hla { position: absolute; border-radius: 10px; background: linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(232,150,140,.30) 30%, rgba(232,150,140,.30) 97%, rgba(0,0,0,0) 97%); }
+#app-root .mhl .hlw { position: absolute; white-space: nowrap; direction: rtl; text-align: justify; text-align-last: justify; color: #c4121a; -webkit-text-stroke: .03em #c4121a; }
+#app-root .mscroll.fits .mtrack { display: flex; flex-direction: column; height: 100%; }
+#app-root .mscroll.fits .mbody { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+#app-root .mscroll.fits .mflow { padding-bottom: 0; }
+#app-root .mflow .ayah { border-radius: 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color .25s ease; }
+#app-root .mflow .ayah.cur { background: linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(232,150,140,.30) 30%, rgba(232,150,140,.30) 97%, rgba(0,0,0,0) 97%); }
+#app-root .mflow .w { border-radius: 8px; transition: color .12s ease, background-color .12s ease; }
+#app-root .mflow .w.allah { color: #c4121a; }
+#app-root .mflow .w.on { color: #c4121a; -webkit-text-stroke: .03em #c4121a; }
+#app-root .mflow .w.allah.on { color: #c4121a; -webkit-text-stroke: .03em #c4121a; }
+#app-root .mflow .end { display: inline-flex; align-items: center; justify-content: center; width: 1.1em; height: 1.1em; vertical-align: middle; margin: 0 .14em; position: relative; top: -.02em; background: url(../images/q-ayah.svg) center / contain no-repeat; }
+#app-root .mflow .end b { font-family: "Cairo", sans-serif; font-weight: 700; font-size: .34em; line-height: 1; color: #111; }
+#app-root .mbasm { text-align: center; line-height: 2; font-size: .9em; }
+#app-root .mbasm.g { font-size: 1em; word-spacing: .1em; }
+#app-root .mbasm.cur { background: linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(232,150,140,.30) 30%, rgba(232,150,140,.30) 97%, rgba(0,0,0,0) 97%); }
+#app-root .m-sura { display: flex; align-items: center; height: 2.05em; margin: .2em 0 .05em; padding: .12em .15em; direction: rtl; font-size: .85em; background: #fbe3de; border: 3px solid #a8251d; box-shadow: inset 0 0 0 4px #fffaf0, inset 0 0 0 6px #d0574d; }
+#app-root .m-sura .arab { flex: 1; height: 96%; background: url(../images/q-end.svg) center / auto 100%; background-repeat: round no-repeat; }
+#app-root .m-sura .arab:first-child { transform: scaleX(-1); }
+#app-root .m-sura .medal { width: 1.8em; height: 1.8em; flex: none; margin: 0 -.04em; background: url(../images/q-medal.svg) center / contain no-repeat; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+#app-root .m-sura .medal small { font-family: "Mushaf Bold", serif; font-size: .3em; color: #111; }
+#app-root .m-sura .medal b { font-family: "Cairo", sans-serif; font-size: .34em; margin-top: .1em; color: #111; }
+#app-root .m-sura .cart { flex: none; width: 40%; height: 1.7em; margin: 0 .25em; display: flex; align-items: center; justify-content: center; background: url(../images/q-cart.svg) center / 100% 100% no-repeat; }
+#app-root .m-sura .cart span { font-size: .95em; line-height: 1; color: #111; }
+#app-root .mushaf.qpc .mflow { line-height: 2.1; word-spacing: .08em; }
+#app-root .mflow .end.g { display: inline; width: auto; height: auto; background: none; margin: 0 .05em; top: 0; vertical-align: baseline; color: #b3241c; }
+#app-root .mnum { position: absolute; left: 50%; bottom: -61px; width: 190px; margin-left: -95px; height: 48px; z-index: 3; display: flex; align-items: center; justify-content: center; background: url(../images/q-cart.svg) center / 100% 100% no-repeat; }
+#app-root .mnum b { font-family: "Mushaf Bold", "Amiri Quran", serif; font-weight: 400; font-size: 32px; line-height: 1; color: #111; }
+#app-root .quran-error { margin: auto; padding: 120px 60px; text-align: center; font-size: 34px; color: #6e140f; }
+#app-root .mushaf .mpaper, #app-root .mushaf .quran-bar { transition: opacity .3s ease; }
+#app-root .mushaf .mpaper { will-change: transform; }
