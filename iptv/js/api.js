@@ -228,9 +228,19 @@ var Api = (function () {
   M3U.prototype._load = function () {
     var self = this;
     if (self._loaded) return self._loaded;
-    self._loaded = fetch(self.src).then(function (r) { return r.text(); })
-      .then(function (txt) { self._parse(txt); return true; })
-      .catch(function () { throw new ApiError(T('Could not load the playlist'), 'network'); });
+    self._loaded = fetch(self.src).then(function (r) {
+        if (!r.ok) throw new ApiError(T('Server answered with error {0}', r.status), 'http');
+        return r.text();
+      })
+      .then(function (txt) {
+        self._parse(txt);
+        if (!self._cats.length) throw new ApiError(T('Could not load the playlist'), 'parse');
+        return true;
+      })
+      .catch(function (e) {
+        self._loaded = null;   // allow a retry later
+        throw e instanceof ApiError ? e : new ApiError(T('Could not load the playlist'), 'network');
+      });
     return self._loaded;
   };
   M3U.prototype._parse = function (txt) {

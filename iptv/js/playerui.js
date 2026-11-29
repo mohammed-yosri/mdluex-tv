@@ -693,7 +693,7 @@ var PlayerUI = (function () {
   window.addEventListener('message', onYtMessage);
 
   function playYouTube(v, startMs) {
-    common({ kind: 'yt', video: v, title: v.title, sub: v.ch || 'Mdluex Industries', key: 'yt:' + v.id,
+    common({ kind: 'yt', video: v, title: v.title, sub: v.ch || '', key: 'yt:' + v.id,
       meta: { type: 'yt', id: v.id, title: v.title } });
     yt.t = startMs || 0; yt.d = 0; yt.state = -1;
     var holder = $('yt-holder');

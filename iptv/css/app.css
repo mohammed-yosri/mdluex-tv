@@ -756,6 +756,7 @@ html.touch .ep-panel .inner { overflow-y: auto; }
 html.touch .ep-panel-hints { display: none; }
 
 /* Add playlist: form on the left, phone QR code on the right */
+.pl-kind { margin: 6px 0 14px; }
 .pl-cols { display: flex; align-items: stretch; }
 .pl-cols .pl-form { flex: 1; min-width: 0; }
 .pl-cols .pl-qr { width: 470px; flex: none; margin-left: 50px; padding-left: 50px; border-left: 1px solid #343434; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }

@@ -93,10 +93,9 @@
   function needPlaylist(main) {
     if (App.api) return false;
     var box = h('div', { class: 'welcome' }, [h('div', { class: 'mark' }), h('h1', { text: T('Add your IPTV account'), style: { fontSize: '54px' } }),
-      h('p', { text: T('Live TV, movies and series need an IPTV playlist. Mdluex Channel works without one.') })]);
+      h('p', { text: T('Live TV, movies and series need an IPTV playlist.') })]);
     var r = h('div', { class: 'btn-row' });
     r.appendChild(Focus.make(h('div', { class: 'btn primary', text: T('Add playlist'), 'data-autofocus': '1' }), function () { playlistForm(); }));
-    r.appendChild(Focus.make(h('div', { class: 'btn', text: T('Watch Mdluex Channel') }), function () { App.go('channel', {}, { reset: true }); }));
     box.appendChild(r);
     main.appendChild(box);
     return true;
@@ -245,7 +244,7 @@
 
   /* Banner contents for each kind of card. */
   function heroForYt(v) {
-    return { kicker: (v.ch || 'Mdluex Industries') + ' · ' + T('YouTube'), title: v.title, img: Channel.thumb(v.id, true), plot: v.desc,
+    return { kicker: (v.ch ? v.ch + ' · ' : '') + T('YouTube'), title: v.title, img: Channel.thumb(v.id, true), plot: v.desc,
       meta: [v.published ? fmtDate(Date.parse(v.published)) : null],
       buttons: [{ label: 'Play', icon: 'play', onSelect: function () { askResume('yt:' + v.id).then(function (s) { if (s != null) PlayerUI.playYouTube(v, s); }); } },
         { label: 'Open in YouTube app', icon: 'yt', onSelect: function () { Channel.openInYouTubeApp(v.id); } }],
@@ -294,10 +293,9 @@
   V.welcome = {
     render: function (main) {
       var box = h('div', { class: 'welcome' }, [h('div', { class: 'mark' }), h('h1', { text: 'Mdluex IPTV' }),
-        h('p', { text: T('Live TV, movies and series from your IPTV account – plus the Mdluex Industries channel.') })]);
+        h('p', { text: T('Live TV, movies and series from your IPTV account.') })]);
       var r = h('div', { class: 'btn-row', style: { justifyContent: 'center' } });
       r.appendChild(Focus.make(h('div', { class: 'btn primary', text: T('Add IPTV playlist'), 'data-autofocus': '1' }), function () { playlistForm(); }));
-      r.appendChild(Focus.make(h('div', { class: 'btn', text: T('Watch Mdluex Channel') }), function () { App.go('channel', {}, { reset: true }); }));
       r.appendChild(Focus.make(h('div', { class: 'btn', text: T('Free test channels') }), function () {
         var pl = Store.savePlaylist({ name: 'Free TV (test)', kind: 'm3u', m3uUrl: 'test.m3u', server: 'test.m3u', username: '', password: '' });
         App.usePlaylist(pl); App.go('home', {}, { reset: true });
@@ -335,27 +333,16 @@
         rows.classList.remove('no-hero');
         wrap.classList.add('billboard-layout');
       }
-      // banner: what you were watching, otherwise the channel's featured video, otherwise the newest movie
+      // banner: what you were watching, otherwise the newest movie
       if (cw.length) setHero(heroForCw(cw[0]));
 
       var slots = {};
-      ['cw', 'yt', 'ytu', 'favch', 'recent', 'favmv', 'newmv', 'newsr', 'favsr'].forEach(function (k) { slots[k] = h('div'); rows.appendChild(slots[k]); });
+      ['cw', 'ytu', 'favch', 'recent', 'favmv', 'newmv', 'newsr', 'favsr'].forEach(function (k) { slots[k] = h('div'); rows.appendChild(slots[k]); });
       function put(k, r) { if (r) slots[k].appendChild(r); }
 
       if (cw.length) put('cw', row('Continue Watching', continueCards(null, follow)));
 
       var tasks = [];
-      tasks.push(Promise.all([Channel.load(), Channel.featured()]).then(function (r) {
-        var d = r[0], v = r[1];
-        put('yt', row(d.name || 'Mdluex Industries', d.videos.map(function (x) { return ytCard(x, follow); }), 'YouTube'));
-        if (!cw.length && v) {
-          var o = heroForYt(v);
-          o.kicker = 'Featured on Mdluex Industries';
-          if (!api) o.buttons[1] = { label: 'Add IPTV playlist', icon: 'plus', onSelect: function () { playlistForm(); } };
-          setHero(o);
-        }
-      }));
-
       // the viewer's own YouTube channels, each as a row (in the order they were added)
       Channel.userChannels().forEach(function (c) {
         var holder = h('div');
@@ -908,7 +895,7 @@
       var api = App.api;
       var wrap = h('div', { class: 'scroll-y' });
       var box = h('div', { class: 'search-box', 'data-zone': 'search' });
-      var input = h('input', { class: 'input', type: 'text', placeholder: T('Search channels, movies, series and Mdluex videos…'), value: params.q || '', 'data-autofocus': '1', dir: 'auto' });
+      var input = h('input', { class: 'input', type: 'text', placeholder: T('Search channels, movies, series and videos…'), value: params.q || '', 'data-autofocus': '1', dir: 'auto' });
       Focus.make(input);
       box.appendChild(input);
       var results = h('div', { class: 'rows no-hero', style: { paddingTop: '10px' } });
@@ -972,7 +959,7 @@
     }
   };
 
-  /* ================= Mdluex Channel (YouTube) ================= */
+  /* ================= YouTube channel pages ================= */
   function playYt(v) { askResume('yt:' + v.id).then(function (s) { if (s != null) PlayerUI.playYouTube(v, s); }); }
   function shortCard(v, follow) {
     return card({ kind: 'short', key: 'yt:' + v.id, title: v.title, img: Channel.shortThumb(v.id), progress: progressOf('yt:' + v.id),
@@ -996,7 +983,7 @@
   }
 
 
-  /* ================= YouTube channels (Mdluex Industries + the viewer's own) ================= */
+  /* ================= YouTube channels (the viewer's own) ================= */
   function channelTile(c, onSelect) {
     var av = h('div', { class: 'av' + (c.fixed && !c.avatar ? ' mdx' : '') });
     if (c.avatar) av.style.backgroundImage = 'url("' + c.avatar + '")';
@@ -1099,7 +1086,7 @@
   };
 
   V.channel = {
-    title: '', nav: function (p) { return p && p.id && p.id !== Channel.CHANNEL_ID ? 'ytchannels' : 'channel'; },
+    title: '', nav: 'ytchannels',
     render: function (main, params) {
       var wrap = h('div', { class: 'scroll-y' });
       main.appendChild(wrap);
@@ -1157,7 +1144,7 @@
 
   /* one playlist of the channel */
   V.ytPlaylist = {
-    title: '', nav: function (p) { return p && p.fromUser ? 'ytchannels' : 'channel'; },
+    title: '', nav: 'ytchannels',
     render: function (main, params) {
       var p = params.pl, wrap = h('div', { class: 'scroll-y billboard-layout' });
       main.appendChild(wrap);
@@ -1189,12 +1176,17 @@
         outer.appendChild(h('div', { class: 'pl-cols' }, [box, qrSide]));
       } else outer.style.width = '1100px';
       box.appendChild(h('h2', { text: T(existing ? 'Edit playlist' : 'Add IPTV playlist') }));
-      box.appendChild(h('p', { text: T('Enter the Xtream login your IPTV provider gave you. Press OK on a box to type.') }));
-      var fields = {};
+      // playlist type: Xtream login (server + username + password) or a plain M3U link
+      var mode = pl.kind === 'm3u' ? 'm3u' : 'xtream';
+      var tabs = h('div', { class: 'seasons pl-kind', 'data-zone': 'plKind' });
+      var intro = h('p');
+      box.appendChild(tabs); box.appendChild(intro);
+      var fields = {}, rows = {}, labels = {};
       [['name', 'Name (anything you like)', 'My IPTV'], ['server', 'Server address', 'http://example.com:8080'], ['username', 'Username', ''], ['password', 'Password', '']].forEach(function (f) {
-        var inp = h('input', { class: 'input', type: f[0] === 'password' ? 'password' : 'text', placeholder: f[2], value: pl[f[0]] || '' });
+        var inp = h('input', { class: 'input', type: f[0] === 'password' ? 'password' : 'text', placeholder: f[2], value: pl[f[0]] || '', dir: f[0] === 'name' ? 'auto' : 'ltr' });
         Focus.make(inp);
         fields[f[0]] = inp;
+        labels[f[0]] = h('label', { text: T(f[1]) });
         if (f[0] === 'password') {
           // "Show" button next to the password: OK toggles between hidden and visible
           var eye = h('div', { class: 'btn small pw-toggle', text: T('Show') });
@@ -1203,14 +1195,53 @@
             inp.type = show ? 'text' : 'password';
             eye.textContent = T(show ? 'Hide' : 'Show');
           });
-          box.appendChild(h('div', { class: 'field' }, [h('label', { text: T(f[1]) }), h('div', { class: 'pw-row' }, [inp, eye])]));
-        } else box.appendChild(h('div', { class: 'field' }, [h('label', { text: T(f[1]) }), inp]));
+          rows[f[0]] = h('div', { class: 'field' }, [labels[f[0]], h('div', { class: 'pw-row' }, [inp, eye])]);
+        } else rows[f[0]] = h('div', { class: 'field' }, [labels[f[0]], inp]);
+        box.appendChild(rows[f[0]]);
+      });
+      if (mode === 'm3u') fields.server.value = pl.m3uUrl || pl.server || '';
+      var tabEls = {};
+      function setMode(md) {
+        mode = md;
+        Object.keys(tabEls).forEach(function (k) { tabEls[k].classList.toggle('active', k === md); });
+        var m3u = md === 'm3u';
+        intro.textContent = T(m3u ? 'Paste the M3U or M3U8 playlist link. No login needed. Press OK on a box to type.' : 'Enter the Xtream login your IPTV provider gave you. Press OK on a box to type.');
+        labels.server.textContent = T(m3u ? 'Playlist link (M3U)' : 'Server address');
+        fields.server.placeholder = m3u ? 'https://example.com/playlist.m3u' : 'http://example.com:8080';
+        rows.username.style.display = rows.password.style.display = m3u ? 'none' : '';
+        if (note) { note.className = 'note'; note.textContent = ''; }
+      }
+      [['xtream', 'Xtream login'], ['m3u', 'M3U link']].forEach(function (t) {
+        tabEls[t[0]] = Focus.make(h('div', { class: 'season-tab', text: T(t[1]) }), function () {
+          setMode(t[0]);
+          // a pasted Xtream get.php link has the login in it: fill the boxes from it
+          if (t[0] === 'xtream') {
+            var raw = fields.server.value, um = raw.match(/[?&]username=([^&#]*)/i), pm = raw.match(/[?&]password=([^&#]*)/i);
+            if (um && pm) { fields.username.value = decodeURIComponent(um[1]); fields.password.value = decodeURIComponent(pm[1]); fields.server.value = Api.normalizeServer(raw); }
+          }
+        });
+        tabs.appendChild(tabEls[t[0]]);
       });
       fields.name.setAttribute('data-autofocus', '1');
       var note = h('div', { class: 'note' });
       box.appendChild(note);
+      setMode(mode);
       function read() {
-        return { id: pl.id, name: fields.name.value.trim() || 'My IPTV', server: Api.normalizeServer(fields.server.value), username: fields.username.value.trim(), password: fields.password.value };
+        var raw = fields.server.value.trim(), name = fields.name.value.trim() || 'My IPTV';
+        var user = fields.username.value.trim(), pass = fields.password.value;
+        var um = raw.match(/[?&]username=([^&#]*)/i), pm = raw.match(/[?&]password=([^&#]*)/i);
+        if (mode === 'xtream' && /\.m3u8?($|[?#])/i.test(raw) && !user) { setMode('m3u'); }   // pasted an M3U link in the wrong tab
+        if (mode === 'm3u') {
+          if (!raw) return { id: pl.id, name: name, kind: 'm3u', server: '', m3uUrl: '', username: '', password: '' };
+          var url = /^https?:\/\//i.test(raw) || /^[\w.-]+\.m3u8?$/i.test(raw) ? raw : 'http://' + raw;
+          return { id: pl.id, name: name, kind: 'm3u', m3uUrl: url, server: url, username: '', password: '' };
+        }
+        // Xtream "get.php?username=..&password=.." link: take the login out of it
+        if (/\/get\.php/i.test(raw) && um && pm) {
+          if (!user) user = decodeURIComponent(um[1]);
+          if (!pass) pass = decodeURIComponent(pm[1]);
+        }
+        return { id: pl.id, name: name, server: Api.normalizeServer(raw), username: user, password: pass };
       }
       function test(d) {
         note.className = 'note'; note.textContent = T('Connecting…');
@@ -1226,7 +1257,7 @@
       var rowEl = h('div', { class: 'btn-row' });
       var saveBtn = Focus.make(h('div', { class: 'btn primary', text: T('Save') }), function () {
         var d = read();
-        if (!d.server || !d.username) { note.className = 'note bad'; note.textContent = T('Server address and username are required.'); return; }
+        if (!d.server || (d.kind !== 'm3u' && !d.username)) { note.className = 'note bad'; note.textContent = T(d.kind === 'm3u' ? 'Paste the playlist link first.' : 'Server address and username are required.'); return; }
         test(d).then(function (ok) {
           if (!ok && !window.__saveAnyway) { note.textContent += '  ' + T('Press Save again to keep it anyway.'); window.__saveAnyway = true; return; }
           window.__saveAnyway = false;
@@ -1241,11 +1272,12 @@
       if (qrSide) {
         var qrStatus = h('div', { class: 'qr-status', text: T('Waiting for your phone…') });
         var link = PhoneLink.start(function (d) {
+          setMode(d.kind === 'm3u' ? 'm3u' : 'xtream');
           fields.name.value = d.name; fields.server.value = d.server; fields.username.value = d.username; fields.password.value = d.password;
           qrStatus.className = 'qr-status ok'; qrStatus.textContent = T('✓ Received from your phone');
           Focus.set(saveBtn);
           var dd = read();
-          if (dd.server && dd.username) test(dd).then(function (ok) {   // it works: save it straight away
+          if (dd.server && (dd.kind === 'm3u' || dd.username)) test(dd).then(function (ok) {   // it works: save it straight away
             if (ok && outer.isConnected) { var saved = Store.savePlaylist(dd); m.close(); App.usePlaylist(saved); App.go('home', {}, { reset: true }); }
           });
         }, function () { return outer.isConnected; }, function () {

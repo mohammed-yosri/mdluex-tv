@@ -157,11 +157,9 @@ var Channel = (function () {
     }).catch(function () { return savedAvatar(id); });
     return avatarJobs[id];
   }
-  /* every channel shown in the app: Mdluex Industries first, then the viewer's */
+  /* every channel shown in the app: the ones the viewer added */
   function allChannels() {
-    var snap = typeof CHANNEL_SNAPSHOT !== 'undefined' ? CHANNEL_SNAPSHOT : {};
-    return [{ id: CHANNEL_ID, name: snap.name || 'Mdluex Industries', avatar: savedAvatar(CHANNEL_ID), fixed: true }]
-      .concat(userChannels().map(function (c) { return Object.assign({}, c, { avatar: savedAvatar(c.id) || c.avatar }); }));
+    return userChannels().map(function (c) { return Object.assign({}, c, { avatar: savedAvatar(c.id) || c.avatar }); });
   }
 
   /* Find channels by name (YouTube's channel search). */

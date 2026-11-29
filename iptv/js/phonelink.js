@@ -1,14 +1,14 @@
 /* Mdluex IPTV - add a playlist from your phone by scanning a QR code.
    The TV makes a random channel name and a random 256-bit key and shows them in a QR code that opens
-   https://iptv.mdluex.com/add/ on the phone. The phone encrypts the login with ChaCha20 (RFC 8439) and posts it
+   https://mohammed-yosri.github.io/mdluex-tv/iptv/add/ (this repo on GitHub Pages) on the phone. The phone encrypts the login with ChaCha20 (RFC 8439) and posts it
    through the public ntfy.sh relay; the TV picks it up, decrypts it and fills in the form.
    The key never leaves the QR code (it is in the part of the address after '#', which browsers don't send),
    so the relay only ever sees scrambled bytes. Plain ES5 so it runs on 2018 Samsung and older LG TVs. */
 var PhoneLink = (function () {
   'use strict';
-  var RELAY = 'https://ntfy.sh/', PAGE = 'https://iptv.mdluex.com/add/';
+  var RELAY = 'https://ntfy.sh/', PAGE = 'https://mohammed-yosri.github.io/mdluex-tv/iptv/add/';
 
-  /* ---- ChaCha20 (RFC 8439). The same function is in landing/add/link.js ---- */
+  /* ---- ChaCha20 (RFC 8439). The same function is in iptv/add/link.js ---- */
   function chacha20(key, nonce, counter, data) {
     function u32(b, i) { return (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0; }
     function rotl(v, n) { return ((v << n) | (v >>> (32 - n))) >>> 0; }
@@ -59,6 +59,7 @@ var PhoneLink = (function () {
   }
 
   function xhr(method, url, body, done) {
+    done = done || function () {};
     var x = new XMLHttpRequest();
     x.open(method, url, true);
     x.timeout = 15000;
@@ -87,7 +88,7 @@ var PhoneLink = (function () {
           if (d.t !== topic || !d.server) return;   // anything not sealed with our key fails here
           done = true;
           xhr('POST', RELAY + topic, 'ack');   // lets the phone say "received"
-          onData({ name: d.name || '', server: d.server, username: d.username || '', password: d.password || '' });
+          onData({ kind: d.kind === 'm3u' ? 'm3u' : 'xtream', name: d.name || '', server: d.server, username: d.username || '', password: d.password || '' });
         } catch (e) { /* not for us */ }
       });
     }

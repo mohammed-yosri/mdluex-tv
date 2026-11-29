@@ -293,7 +293,6 @@ var App = (function () {
     { id: 'movies', label: T('Movies'), icon: 'movie' },
     { id: 'series', label: T('Series'), icon: 'series' },
     { id: 'favorites', label: T('My List'), icon: 'heart' },
-    { id: 'channel', label: T('Mdluex Channel'), icon: 'yt' },
     { id: 'ytChannels', nav: 'ytchannels', label: T('YouTube Channels'), icon: 'subs' },
     { id: 'quran', label: T('Quran'), icon: 'quran' },
     { spacer: true },
